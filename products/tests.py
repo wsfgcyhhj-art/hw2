@@ -129,3 +129,83 @@ class CatalogWriteTests(APITestCase):
         self.assertIsNone(
             self.client.get(reverse("product-review-list")).data[0]["rating"]
         )
+
+
+class CatalogValidationTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.category = Category.objects.create(name="Электроника")
+        cls.product = Product.objects.create(
+            name="Мышь", price="790.00", category=cls.category
+        )
+        cls.review = Review.objects.create(
+            product=cls.product, text="Удобная.", stars=4
+        )
+
+    def test_rejects_invalid_data_on_all_six_routes(self):
+        cases = [
+            ("category-list", None, {"name": "  "}, "name"),
+            (
+                "category-detail",
+                self.category.pk,
+                {"products_count": 0},
+                "products_count",
+            ),
+            (
+                "product-list",
+                None,
+                {"name": "Мышь", "price": "-1.00", "category": self.category.pk},
+                "price",
+            ),
+            ("product-detail", self.product.pk, {"category": 9999}, "category"),
+            (
+                "review-list",
+                None,
+                {"product": self.product.pk, "text": "Отзыв", "stars": 0},
+                "stars",
+            ),
+            ("review-detail", self.review.pk, {"stars": 6}, "stars"),
+        ]
+        for route, object_id, data, field in cases:
+            with self.subTest(route=route):
+                if object_id is None:
+                    response = self.client.post(reverse(route), data, format="json")
+                else:
+                    url = reverse(route, kwargs={"id": object_id})
+                    response = self.client.patch(url, data, format="json")
+                self.assertEqual(response.status_code, 400, response.data)
+                self.assertIn(field, response.data)
+
+        self.product.refresh_from_db()
+        self.review.refresh_from_db()
+        self.assertEqual(self.product.category_id, self.category.pk)
+        self.assertEqual(self.review.stars, 4)
+
+    def test_requires_fields_for_post_and_put_and_rejects_empty_patch(self):
+        routes = [
+            ("category", self.category.pk, "name"),
+            ("product", self.product.pk, "price"),
+            ("review", self.review.pk, "text"),
+        ]
+        for resource, object_id, required_field in routes:
+            with self.subTest(resource=resource):
+                list_url = reverse(f"{resource}-list")
+                detail_url = reverse(f"{resource}-detail", kwargs={"id": object_id})
+                for response in (
+                    self.client.post(list_url, {}, format="json"),
+                    self.client.put(detail_url, {}, format="json"),
+                ):
+                    self.assertEqual(response.status_code, 400, response.data)
+                    self.assertIn(required_field, response.data)
+                response = self.client.patch(detail_url, {}, format="json")
+                self.assertEqual(response.status_code, 400, response.data)
+                self.assertIn("non_field_errors", response.data)
+
+    def test_rejects_unknown_fields(self):
+        url = reverse("category-list")
+        response = self.client.post(
+            url, {"name": "Книги", "nam": "Кино"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertIn("nam", response.data)
+        self.assertFalse(Category.objects.filter(name="Книги").exists())
