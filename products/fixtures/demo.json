@@ -1,0 +1,42 @@
+[
+  {
+    "model": "products.category",
+    "pk": 1,
+    "fields": {"name": "Электроника"}
+  },
+  {
+    "model": "products.category",
+    "pk": 2,
+    "fields": {"name": "Книги"}
+  },
+  {
+    "model": "products.product",
+    "pk": 1,
+    "fields": {
+      "name": "Наушники",
+      "description": "Проводные наушники с микрофоном.",
+      "price": "1490.00",
+      "category": 1
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 2,
+    "fields": {
+      "name": "Мышь",
+      "description": "Беспроводная мышь.",
+      "price": "790.00",
+      "category": 1
+    }
+  },
+  {
+    "model": "products.review",
+    "pk": 1,
+    "fields": {"product": 1, "text": "Хороший звук.", "stars": 5}
+  },
+  {
+    "model": "products.review",
+    "pk": 2,
+    "fields": {"product": 1, "text": "Удобные, но кабель коротковат.", "stars": 4}
+  }
+]
