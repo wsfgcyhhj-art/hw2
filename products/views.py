@@ -1,8 +1,9 @@
 from django.db.models import Avg, Count
-from rest_framework import status
-from rest_framework.decorators import api_view
-from rest_framework.generics import ListAPIView, ListCreateAPIView, get_object_or_404
-from rest_framework.response import Response
+from rest_framework.generics import (
+    ListAPIView,
+    ListCreateAPIView,
+    RetrieveUpdateDestroyAPIView,
+)
 
 from .models import Category, Product, Review
 from .serializers import (
@@ -20,50 +21,21 @@ class CategoryListView(ListCreateAPIView):
     serializer_class = CategorySerializer
 
 
-@api_view(["GET", "PUT", "PATCH", "DELETE"])
-def category_detail(request, id):
-    category = get_object_or_404(categories, pk=id)
-    if request.method == "GET":
-        return Response(CategorySerializer(category).data)
-    if request.method == "DELETE":
-        category.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-    serializer = CategorySerializer(
-        category, data=request.data, partial=request.method == "PATCH"
-    )
-    serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data)
+class CategoryDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = categories
+    serializer_class = CategorySerializer
+    lookup_url_kwarg = "id"
 
 
-@api_view(["GET", "POST"])
-def product_list(request):
-    if request.method == "GET":
-        products = Product.objects.order_by("id")
-        return Response(ProductSerializer(products, many=True).data)
-
-    serializer = ProductSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data, status=status.HTTP_201_CREATED)
+class ProductListView(ListCreateAPIView):
+    queryset = Product.objects.order_by("id")
+    serializer_class = ProductSerializer
 
 
-@api_view(["GET", "PUT", "PATCH", "DELETE"])
-def product_detail(request, id):
-    product = get_object_or_404(Product, pk=id)
-    if request.method == "GET":
-        return Response(ProductSerializer(product).data)
-    if request.method == "DELETE":
-        product.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-    serializer = ProductSerializer(
-        product, data=request.data, partial=request.method == "PATCH"
-    )
-    serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data)
+class ProductDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    lookup_url_kwarg = "id"
 
 
 class ProductReviewListView(ListAPIView):
@@ -75,30 +47,12 @@ class ProductReviewListView(ListAPIView):
     serializer_class = ProductReviewSerializer
 
 
-@api_view(["GET", "POST"])
-def review_list(request):
-    if request.method == "GET":
-        reviews = Review.objects.all()
-        return Response(ReviewDetailSerializer(reviews, many=True).data)
-
-    serializer = ReviewDetailSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data, status=status.HTTP_201_CREATED)
+class ReviewListView(ListCreateAPIView):
+    queryset = Review.objects.all()
+    serializer_class = ReviewDetailSerializer
 
 
-@api_view(["GET", "PUT", "PATCH", "DELETE"])
-def review_detail(request, id):
-    review = get_object_or_404(Review, pk=id)
-    if request.method == "GET":
-        return Response(ReviewDetailSerializer(review).data)
-    if request.method == "DELETE":
-        review.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-    serializer = ReviewDetailSerializer(
-        review, data=request.data, partial=request.method == "PATCH"
-    )
-    serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data)
+class ReviewDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Review.objects.all()
+    serializer_class = ReviewDetailSerializer
+    lookup_url_kwarg = "id"

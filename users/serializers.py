@@ -20,7 +20,10 @@ User = get_user_model()
 class RegistrationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(
-        write_only=True, max_length=128, trim_whitespace=False
+        write_only=True,
+        max_length=128,
+        trim_whitespace=False,
+        style={"input_type": "password"},
     )
 
     class Meta:
