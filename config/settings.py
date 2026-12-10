@@ -17,7 +17,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework.authtoken",
     "products",
+    "users",
 ]
 
 MIDDLEWARE = [
@@ -61,6 +63,20 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.BasicAuthentication",
+    ],
+    "DEFAULT_THROTTLE_RATES": {"anon": os.getenv("DJANGO_ACCOUNT_RATE", "30/min")},
+}
+
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / ".mail"
+CONFIRMATION_TTL_MINUTES = int(os.getenv("DJANGO_CONFIRMATION_TTL_MINUTES", "15"))
+CONFIRMATION_MAX_ATTEMPTS = int(os.getenv("DJANGO_CONFIRMATION_MAX_ATTEMPTS", "5"))
 
 LANGUAGE_CODE = "ru"
 USE_TZ = True
