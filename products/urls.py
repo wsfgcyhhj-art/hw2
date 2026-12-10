@@ -1,10 +1,17 @@
 from django.urls import path
 
-from .views import CategoryListView, ProductReviewListView
+from . import views
 
 urlpatterns = [
-    path("categories/", CategoryListView.as_view(), name="category-list"),
+    path("categories/", views.CategoryListView.as_view(), name="category-list"),
+    path("categories/<int:id>/", views.category_detail, name="category-detail"),
+    path("products/", views.product_list, name="product-list"),
     path(
-        "products/reviews/", ProductReviewListView.as_view(), name="product-review-list"
+        "products/reviews/",
+        views.ProductReviewListView.as_view(),
+        name="product-review-list",
     ),
+    path("products/<int:id>/", views.product_detail, name="product-detail"),
+    path("reviews/", views.review_list, name="review-list"),
+    path("reviews/<int:id>/", views.review_detail, name="review-detail"),
 ]

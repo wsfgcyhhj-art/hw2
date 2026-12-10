@@ -4,7 +4,7 @@ from .models import Category, Product, Review
 
 
 class CategorySerializer(serializers.ModelSerializer):
-    products_count = serializers.IntegerField(read_only=True)
+    products_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Category
@@ -17,10 +17,20 @@ class ReviewSerializer(serializers.ModelSerializer):
         fields = ("id", "text", "stars")
 
 
-class ProductReviewSerializer(serializers.ModelSerializer):
+class ReviewDetailSerializer(ReviewSerializer):
+    class Meta(ReviewSerializer.Meta):
+        fields = (*ReviewSerializer.Meta.fields, "product")
+
+
+class ProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ("id", "name", "description", "price", "category")
+
+
+class ProductReviewSerializer(ProductSerializer):
     reviews = ReviewSerializer(many=True, read_only=True)
     rating = serializers.FloatField(read_only=True, allow_null=True)
 
-    class Meta:
-        model = Product
-        fields = ("id", "name", "description", "price", "category", "reviews", "rating")
+    class Meta(ProductSerializer.Meta):
+        fields = (*ProductSerializer.Meta.fields, "reviews", "rating")

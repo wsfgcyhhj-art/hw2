@@ -1,4 +1,4 @@
-# Домашнее задание 2
+# Домашние задания 2–3
 
 Каталог товаров на Django REST Framework. База данных — SQLite.
 
@@ -20,6 +20,16 @@ env DJANGO_DEBUG=1 .venv/bin/python manage.py runserver
 - [Категории](http://127.0.0.1:8000/api/v1/categories/) — `GET /api/v1/categories/`. Поле `products_count` показывает число товаров в категории.
 
 Оценка `stars` — целое число от 1 до 5. Чтобы добавлять товары и отзывы через [админку](http://127.0.0.1:8000/admin/), создайте пользователя командой `.venv/bin/python manage.py createsuperuser`.
+
+### Создание, изменение и удаление
+
+| Ресурс | Список и создание (`GET`, `POST`) | Просмотр и изменение (`GET`, `PUT`, `PATCH`, `DELETE`) | Поля для создания |
+| --- | --- | --- | --- |
+| Категории | `/api/v1/categories/` | `/api/v1/categories/<id>/` | `name` |
+| Товары | `/api/v1/products/` | `/api/v1/products/<id>/` | `name`, `price`, `category` (ID), необязательное `description` |
+| Отзывы | `/api/v1/reviews/` | `/api/v1/reviews/<id>/` | `product` (ID), `text`, `stars` |
+
+Создание возвращает `201`, удаление — `204`, запрос к отсутствующей записи — `404`. При удалении категории удаляются её товары и их отзывы. При удалении товара удаляются его отзывы.
 
 ## Тесты
 
